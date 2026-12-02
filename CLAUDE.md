@@ -98,7 +98,8 @@ Casos de uso (container `useCases`): `listNearbyPoints`, `getPointDetails`,
 `registerCollectionPoint`, `registerDisposal`, `listMyDisposals`, `reviewPoint`, `plotRoute`,
 `contactWhatsApp`, `authenticateUser`, `registerUser`, `restoreSession`, `endSession`,
 `getRanking`, `listEducationalContent`, `suggestPlaces`, `resolvePlace`, `geocodeAddress`,
-`registerPushToken`, `unregisterPushToken`.
+`registerPushToken`, `unregisterPushToken`, `updateProfile`, `deleteAccount`,
+`listPendingDisposals`, `decideDisposal`, `listMyCollectionPoints`.
 Gateways: `location`, `navigation`, `notification`, `auth`, `places`, `geocoding`.
 
 ## Contrato da API REST (em inglês — o backend deve seguir; diverge dos nomes do DER)
@@ -209,6 +210,24 @@ Feito:
   conteúdo educativo (Markdown → seções em `parseGuideContent`). Validado de ponta a ponta
   contra a API real (mapa, guias, login, renovação de token, avaliação, descarte, ranking).
 
+- **Conta e coletor (dez/2026)**: cidadão (e qualquer perfil) edita nome/telefone/cidade
+  (`account/edit`, `PATCH /users/me`), exporta os dados (JSON pela folha de compartilhar) e
+  exclui a conta (`DELETE /users/me`, LGPD). Coletor ganha a aba **Painel** (só para
+  `collector`, `href: null` para os demais): descartes a confirmar (`GET /disposals/received` +
+  `PATCH /disposals/:id/status` — confirmar credita os pontos do cidadão), meus pontos com
+  status (`/collection-points/mine`) e cadastro de ponto (`collector/new-point`, localização
+  pelo GPS ou pelo endereço). Admin entra no app e o Perfil leva ao painel do site
+  (`EXPO_PUBLIC_WEB_URL` + `/admin`); a gestão completa fica no site. Modo demo: dois descartes
+  pendentes nos pontos de `collector@ecoponto.dev` para mostrar o fluxo.
+
+Build (EAS, conta Expo): `npx eas login` → `npx eas init` (cria o projeto e grava o
+`projectId`) → variáveis no EAS (o build na nuvem **não** lê o `.env.local`):
+`EXPO_PUBLIC_API_URL`, `EXPO_PUBLIC_WEB_URL` e `GOOGLE_MAPS_ANDROID_API_KEY` no ambiente
+`preview`/`production` (`npx eas env:create`). APK para instalar direto:
+`npx eas build -p android --profile preview`. Play Store: `--profile production` (AAB). A chave
+do Maps precisa aceitar o SHA-1 do keystore do EAS (`npx eas credentials`), senão o mapa fica
+em branco no APK.
+
 Pendências conhecidas:
 
 - Typed routes: o `tsc` usa `.expo/types/router.d.ts`, gerado pelo `npx expo start` (modo
@@ -217,6 +236,8 @@ Pendências conhecidas:
   `fetch` do ambiente `jest-expo` é um polyfill sem I/O: testes de HTTP mockam `fetch`.
   `tsconfig.json` declara `types: ["jest", "node"]` — sem isso o `tsc` não enxerga `describe/it`.
   O pre-commit não roda testes.
+- Coletor ainda sem: editar horários e categorias do ponto, recebimentos avulsos e controle de
+  capacidade (rotas existem no backend; no web são telas demonstrativas).
 - Integração com a API: sessão expirada no meio do uso (refresh recusado) limpa os tokens, mas a
   tela só percebe na próxima ação (401 → "entre na sua conta"); falta um aviso de sessão
   encerrada. Push tokens (`/users/me/push-tokens`) ainda não existem no backend (404 tolerado).

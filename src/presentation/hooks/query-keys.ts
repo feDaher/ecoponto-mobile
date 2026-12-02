@@ -24,6 +24,11 @@ export const queryKeys = {
   disposals: {
     mine: (userId: string) => ['disposals', 'mine', userId] as const,
   },
+  collector: {
+    all: ['collector'] as const,
+    pending: (userId: string) => ['collector', 'pending', userId] as const,
+    points: (userId: string) => ['collector', 'points', userId] as const,
+  },
   ranking: (city?: string) => ['ranking', city ?? 'overall'] as const,
   contents: (category?: WasteCategoryId) => ['contents', category ?? 'all'] as const,
   session: ['session'] as const,

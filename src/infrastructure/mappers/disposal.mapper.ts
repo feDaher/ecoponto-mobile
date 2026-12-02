@@ -21,6 +21,7 @@ export function disposalRecordFromDto(dto: DisposalRecordDto): Result<DisposalRe
     disposedAt: dto.disposedAt,
     collectionPointName: dto.collectionPointName ?? null,
     status: dto.status ?? undefined,
+    citizenName: dto.citizenName ?? null,
   });
 
   if (!record.ok) return err(new ContractMismatchError(record.error));

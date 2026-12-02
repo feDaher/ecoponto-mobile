@@ -27,7 +27,8 @@ export function useMyDisposals() {
 
   return useQuery<DisposalSummary>({
     queryKey: queryKeys.disposals.mine(user?.id ?? ''),
-    enabled: user !== null,
+    // Only citizens have a disposal history (the API answers 403 to the other roles).
+    enabled: Boolean(user?.can('gamification:participate')),
     queryFn: async () => unwrap(await listMyDisposals.execute({ user })),
   });
 }

@@ -23,6 +23,8 @@ export type DisposalRecordProps = {
   pointsEarned: number;
   disposedAt: Date;
   collectionPointName?: string | null;
+  /** Only in the collector's view (LGPD: just the name, never e-mail or phone). */
+  citizenName?: string | null;
   /** Defaults to `confirmed`: sources without the confirmation step score immediately. */
   status?: DisposalStatus;
 };
@@ -44,6 +46,7 @@ export class DisposalRecord {
   readonly pointsEarned: number;
   readonly disposedAt: Date;
   readonly collectionPointName: string | null;
+  readonly citizenName: string | null;
   readonly status: DisposalStatus;
 
   private constructor(props: Required<DisposalRecordProps>) {
@@ -55,6 +58,7 @@ export class DisposalRecord {
     this.pointsEarned = props.pointsEarned;
     this.disposedAt = props.disposedAt;
     this.collectionPointName = props.collectionPointName;
+    this.citizenName = props.citizenName;
     this.status = props.status;
     Object.freeze(this);
   }
@@ -91,6 +95,7 @@ export class DisposalRecord {
         ...props,
         weightKg: Math.round(weightKg * 100) / 100,
         collectionPointName: props.collectionPointName ?? null,
+        citizenName: props.citizenName ?? null,
         status: props.status ?? 'confirmed',
       }),
     );
