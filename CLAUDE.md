@@ -252,8 +252,9 @@ Pendências conhecidas:
   portas `PlacesGateway`/`GeocodingGateway` + casos de uso. Faltam: campo de busca (debounce
   250 ms, mín. 3 chars, session token, descarte de resposta atrasada), "Buscar nesta área",
   agrupamento com `supercluster`, e as rotas `/places/*` no ecoponto-api.
-- `app.json`/ícones/splash ainda do template; `LICENSE` do template Expo. O ícone de
-  notificação Android usa `android-icon-monochrome.png` (template) até haver o do EcoPonto.
+- Ícones do app (dez/2026) gerados a partir do símbolo branco de `splash-logo.png` sobre
+  `#5D8C6F` (a cor da splash): `icon.png`, `android-icon-*` e `favicon.png`; o
+  `android-icon-monochrome.png` também é o ícone de notificação. `LICENSE` ainda do template Expo.
 - FE-12 pendente fora do app: conta Expo (`eas init` → `EAS_PROJECT_ID`), Firebase
   (`google-services.json`, ignorado pelo Git; no EAS Build envie como variável de arquivo)
   e chave FCM V1 no EAS, APNs (conta Apple paga) e a task de backend (tokens, envio, gatilhos).
