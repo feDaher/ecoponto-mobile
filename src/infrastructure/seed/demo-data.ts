@@ -308,6 +308,32 @@ export const DEMO_DISPOSALS: DisposalRecordDtoInput[] = [
     disposedAt: daysAgo(22),
     collectionPointName: 'EcoPonto Realeza',
   },
+  // RB09 — awaiting the demo collector (owner of points 1 and 7): confirming them
+  // in the collector's panel credits the points in the ranking.
+  {
+    id: 'd4',
+    citizenId: 'citizen-2',
+    collectionPointId: '1',
+    categoryId: 'paper',
+    weightKg: 4,
+    pointsEarned: 0,
+    disposedAt: daysAgo(1),
+    collectionPointName: 'Cooperativa Recicla Manhuaçu',
+    status: 'pending',
+    citizenName: 'Marina Silva',
+  },
+  {
+    id: 'd5',
+    citizenId: 'citizen-9',
+    collectionPointId: '7',
+    categoryId: 'glass',
+    weightKg: 6.5,
+    pointsEarned: 0,
+    disposedAt: daysAgo(0),
+    collectionPointName: 'EcoPonto Realeza',
+    status: 'pending',
+    citizenName: 'Beatriz Lima',
+  },
 ];
 
 /** Demo accounts — the password for all of them is `ecoponto123`. */

@@ -1,4 +1,9 @@
-import type { AuthGateway, SignInCredentials, SignUpData } from '@/application/ports/auth.gateway';
+import type {
+  AuthGateway,
+  ProfileUpdate,
+  SignInCredentials,
+  SignUpData,
+} from '@/application/ports/auth.gateway';
 import {
   EmailAlreadyInUseError,
   ForbiddenError,
@@ -126,6 +131,33 @@ export class HttpAuthGateway implements AuthGateway {
 
   async signOut(): Promise<Result<void, AppError>> {
     // There is no logout route: the tokens are simply discarded on the device.
+    await this.clear();
+    return ok();
+  }
+
+  async updateProfile(data: ProfileUpdate): Promise<Result<User, AppError>> {
+    const response = await this.http.request({
+      path: '/users/me',
+      method: 'PATCH',
+      authenticated: true,
+      schema: apiUserDtoSchema,
+      body: { name: data.name, phone: data.phone, city: data.city },
+    });
+
+    if (!response.ok) return err(translateProfileError(response.error));
+    return this.completeSession(response.value);
+  }
+
+  async deleteAccount(): Promise<Result<void, AppError>> {
+    const response = await this.http.request({
+      path: '/users/me',
+      method: 'DELETE',
+      authenticated: true,
+    });
+
+    if (!response.ok) return err(translateProfileError(response.error));
+
+    // The API already removed the login: nothing on the device may keep the session.
     await this.clear();
     return ok();
   }
@@ -286,6 +318,22 @@ function translateSignUpError(error: AppError): AppError {
   if (error instanceof ValidationError) {
     return new ValidationError(
       'Confira os dados: nome, e-mail válido, senha com 6 ou mais caracteres, telefone e cidade.',
+    );
+  }
+  return error;
+}
+
+function translateProfileError(error: AppError): AppError {
+  if (error instanceof ForbiddenError) {
+    return new ForbiddenError('Esta conta está bloqueada. Fale com a administração do EcoPonto.');
+  }
+  if (error instanceof ServerError && error.status === 409) {
+    // The API refuses to remove the last administrator.
+    return new ValidationError('Esta conta não pode ser excluída: é a única de administrador.');
+  }
+  if (error instanceof ServerError && error.status === 502) {
+    return new ValidationError(
+      'Não foi possível concluir agora. Nada foi alterado; tente de novo em instantes.',
     );
   }
   return error;

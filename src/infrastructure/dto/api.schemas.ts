@@ -199,6 +199,7 @@ export const disposalRecordDtoSchema = z.object({
   disposedAt: dateSchema,
   collectionPointName: z.string().nullish(),
   status: z.enum(DISPOSAL_STATUSES).nullish(),
+  citizenName: z.string().nullish(),
 });
 
 /** Disposal as ecoponto-api returns it; the category travels as its code (`PLASTIC`). */
@@ -213,6 +214,8 @@ export const apiDisposalDtoSchema = z
     disposedAt: dateSchema,
     collectionPoint: z.object({ name: z.string() }).nullish(),
     category: z.object({ name: z.string() }),
+    // Only in the collector/admin views, and only the name (LGPD).
+    citizen: z.object({ name: z.string() }).nullish(),
   })
   .transform((disposal): DisposalRecordDto => ({
     id: disposal.id,
@@ -224,6 +227,7 @@ export const apiDisposalDtoSchema = z
     disposedAt: disposal.disposedAt,
     collectionPointName: disposal.collectionPoint?.name ?? null,
     status: DISPOSAL_STATUS_BY_API_STATUS[disposal.status],
+    citizenName: disposal.citizen?.name ?? null,
   }));
 
 export const apiDisposalPageSchema = z.object({

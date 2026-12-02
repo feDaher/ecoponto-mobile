@@ -2,9 +2,10 @@ import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import Constants from 'expo-constants';
 import { useRouter } from 'expo-router';
 import { useColorScheme } from 'nativewind';
-import { Alert, Linking, Pressable, ScrollView, Switch, View } from 'react-native';
+import { Alert, Linking, Pressable, ScrollView, Share, Switch, View } from 'react-native';
 
 import type { DisposalSummary } from '@/application/use-cases/list-my-disposals.use-case';
+import { env } from '@/core/env';
 import { USER_ROLE_LABEL } from '@/domain/value-objects/user-role';
 import { getCategory } from '@/domain/value-objects/waste-category';
 import { Badge } from '@/presentation/components/ui/badge';
@@ -18,7 +19,9 @@ import {
   formatRelativeTime,
   formatWeight,
 } from '@/presentation/features/points/formatting';
+import { useDeleteAccount } from '@/presentation/hooks/use-account';
 import { useMyDisposals } from '@/presentation/hooks/use-gamification';
+import { getErrorMessage } from '@/presentation/hooks/result';
 import { useSignOut } from '@/presentation/hooks/use-session';
 import { useTabBarInset } from '@/presentation/hooks/use-tab-bar-inset';
 import { useSessionStatus, useUser } from '@/presentation/stores/session.store';
@@ -36,6 +39,8 @@ export default function ProfileScreen() {
   return (
     <Screen title={`Olá, ${user.firstName}`} subtitle={USER_ROLE_LABEL[user.role]} noPadding>
       <ScrollView contentContainerClassName="gap-4 px-4 pb-10" showsVerticalScrollIndicator={false}>
+        {user.role === 'admin' ? <AdminPanelCard /> : null}
+        {user.role === 'collector' ? <CollectorShortcut /> : null}
         <GamificationSummary />
         <AccountDetails />
         <DisposalHistory />
@@ -327,6 +332,7 @@ function Metric({ label, value }: { label: string; value: string }) {
 
 function AccountDetails() {
   const user = useUser();
+  const router = useRouter();
   if (!user) return null;
 
   return (
@@ -343,6 +349,67 @@ function AccountDetails() {
         label="Perfil de acesso"
         value={USER_ROLE_LABEL[user.role]}
       />
+
+      <Button
+        title="Editar dados"
+        icon="account-edit-outline"
+        variant="outline"
+        fullWidth
+        onPress={() => router.push('/account/edit')}
+      />
+    </Card>
+  );
+}
+
+/**
+ * The admin signs in on the app too, but managing points, reviews, users and
+ * reports lives in the web panel, which is already responsive.
+ */
+function AdminPanelCard() {
+  const panelUrl = env.webUrl ? `${env.webUrl.replace(/\/+$/, '')}/admin` : null;
+
+  return (
+    <Card className="gap-3 border-brand-500">
+      <View className="flex-row items-center gap-3">
+        <MaterialCommunityIcons name="shield-crown-outline" size={26} color="#047857" />
+        <View className="flex-1">
+          <AppText variant="heading">Painel administrativo</AppText>
+          <AppText variant="caption" tone="muted">
+            Aprovação de pontos, moderação, usuários e relatórios ficam no site do EcoPonto.
+          </AppText>
+        </View>
+      </View>
+
+      {panelUrl ? (
+        <Button
+          title="Abrir o painel no site"
+          icon="open-in-new"
+          fullWidth
+          onPress={() => Linking.openURL(panelUrl)}
+        />
+      ) : (
+        <AppText variant="caption" tone="warning">
+          O endereço do site não foi configurado nesta versão do app.
+        </AppText>
+      )}
+    </Card>
+  );
+}
+
+/** Shortcut to the collector's tab, where the panel is. */
+function CollectorShortcut() {
+  const router = useRouter();
+
+  return (
+    <Card className="flex-row items-center gap-3" onPress={() => router.navigate('/collector')}>
+      <MaterialCommunityIcons name="clipboard-check-outline" size={26} color="#047857" />
+      <View className="flex-1">
+        <AppText variant="heading">Painel do coletor</AppText>
+        <AppText variant="caption" tone="muted">
+          Confirme os descartes recebidos e acompanhe seus pontos.
+        </AppText>
+      </View>
+      <MaterialCommunityIcons name="chevron-right" size={22} color="#5A655F" />
     </Card>
   );
 }
@@ -416,17 +483,86 @@ function DisposalHistory() {
   );
 }
 
+/** LGPD — data portability (export) and right to erasure (delete). */
 function LgpdNotice() {
+  const user = useUser();
+  const disposals = useMyDisposals();
+  const deleteAccount = useDeleteAccount();
+
+  if (!user) return null;
+
+  const exportData = () => {
+    const data = {
+      exportedAt: new Date().toISOString(),
+      profile: {
+        name: user.name,
+        email: user.email.value,
+        phone: user.phone.digits,
+        city: user.city,
+        role: user.role,
+        registeredAt: user.registeredAt.toISOString(),
+        points: disposals.data?.totalPoints ?? user.points,
+      },
+      disposals: (disposals.data?.records ?? []).map((record) => ({
+        date: record.disposedAt.toISOString(),
+        collectionPoint: record.collectionPointName,
+        category: record.category,
+        weightKg: record.weightKg,
+        points: record.pointsEarned,
+        status: record.status,
+      })),
+    };
+
+    Share.share({ title: 'Meus dados no EcoPonto', message: JSON.stringify(data, null, 2) });
+  };
+
+  const confirmDelete = () => {
+    Alert.alert(
+      'Excluir sua conta?',
+      'A exclusão é permanente: seu histórico de descartes, pontos e avaliações deixam de ficar ligados a você. Essa ação não pode ser desfeita.',
+      [
+        { text: 'Cancelar', style: 'cancel' },
+        {
+          text: 'Excluir conta',
+          style: 'destructive',
+          onPress: () =>
+            deleteAccount.mutate(undefined, {
+              onError: (error) =>
+                Alert.alert('Não foi possível excluir a conta', getErrorMessage(error)),
+            }),
+        },
+      ],
+    );
+  };
+
   return (
-    <Card className="flex-row gap-3">
-      <MaterialCommunityIcons name="shield-lock-outline" size={20} color="#0284C7" />
-      <View className="flex-1 gap-1">
-        <AppText variant="caption">Seus dados</AppText>
-        <AppText variant="caption" tone="muted">
-          Localização, histórico de uso e mensagens são tratados conforme a LGPD. Você pode
-          solicitar a exclusão da sua conta e dos seus dados a qualquer momento.
-        </AppText>
+    <Card className="gap-3">
+      <View className="flex-row gap-3">
+        <MaterialCommunityIcons name="shield-lock-outline" size={20} color="#0284C7" />
+        <View className="flex-1 gap-1">
+          <AppText variant="caption">Seus dados</AppText>
+          <AppText variant="caption" tone="muted">
+            Localização, histórico de uso e mensagens são tratados conforme a LGPD. Você pode levar
+            uma cópia dos seus dados ou excluir sua conta a qualquer momento.
+          </AppText>
+        </View>
       </View>
+
+      <Button
+        title="Exportar meus dados"
+        icon="download-outline"
+        variant="outline"
+        fullWidth
+        onPress={exportData}
+      />
+      <Button
+        title="Excluir minha conta"
+        icon="delete-outline"
+        variant="danger"
+        fullWidth
+        loading={deleteAccount.isPending}
+        onPress={confirmDelete}
+      />
     </Card>
   );
 }

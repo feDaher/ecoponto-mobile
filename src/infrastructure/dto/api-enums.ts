@@ -86,3 +86,9 @@ export const DISPOSAL_STATUS_BY_API_STATUS = {
   CONFIRMED: 'confirmed',
   CANCELLED: 'cancelled',
 } as const satisfies Record<(typeof API_DISPOSAL_STATUSES)[number], string>;
+
+export const API_DISPOSAL_STATUS_BY_STATUS = {
+  pending: 'PENDING',
+  confirmed: 'CONFIRMED',
+  cancelled: 'CANCELLED',
+} as const satisfies Record<string, (typeof API_DISPOSAL_STATUSES)[number]>;

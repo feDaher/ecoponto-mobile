@@ -5,6 +5,7 @@ import { View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { TAB_BAR_HEIGHT } from '@/presentation/hooks/use-tab-bar-inset';
+import { useUser } from '@/presentation/stores/session.store';
 import { colors } from '@/presentation/theme/tokens';
 
 /**
@@ -16,11 +17,15 @@ import { colors } from '@/presentation/theme/tokens';
  *
  * The bar floats over the content with rounded top corners. Because it is
  * absolutely positioned, every tab reserves its space with `useTabBarInset()`.
+ *
+ * RB02 — collectors get a fifth tab, their panel (received disposals and points);
+ * for everyone else it stays hidden (`href: null`).
  */
 export default function TabsLayout() {
   const { colorScheme } = useColorScheme();
   const isDark = colorScheme === 'dark';
   const { bottom } = useSafeAreaInsets();
+  const isCollector = useUser()?.role === 'collector';
 
   const backgroundColor = isDark ? colors.surface.darkMuted : colors.surface.light;
   const borderColor = isDark ? colors.border.dark : colors.border.light;
@@ -86,6 +91,17 @@ export default function TabsLayout() {
           title: 'Ranking',
           tabBarIcon: ({ color, size }) => (
             <MaterialCommunityIcons name="trophy-outline" size={size} color={color} />
+          ),
+        }}
+      />
+
+      <Tabs.Screen
+        name="collector"
+        options={{
+          title: 'Painel',
+          href: isCollector ? undefined : null,
+          tabBarIcon: ({ color, size }) => (
+            <MaterialCommunityIcons name="clipboard-check-outline" size={size} color={color} />
           ),
         }}
       />

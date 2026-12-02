@@ -1,8 +1,18 @@
-import { EmailAlreadyInUseError, InvalidCredentialsError, type AppError } from '@/core/errors';
+import {
+  EmailAlreadyInUseError,
+  InvalidCredentialsError,
+  UnauthenticatedError,
+  type AppError,
+} from '@/core/errors';
 import { createId } from '@/core/id';
 import { logger } from '@/core/logger';
 import { err, ok, type Result } from '@/core/result';
-import type { AuthGateway, SignInCredentials, SignUpData } from '@/application/ports/auth.gateway';
+import type {
+  AuthGateway,
+  ProfileUpdate,
+  SignInCredentials,
+  SignUpData,
+} from '@/application/ports/auth.gateway';
 import type { User } from '@/domain/entities/user';
 
 import { userDtoSchema, type UserDtoInput } from '../dto/api.schemas';
@@ -23,7 +33,7 @@ export const DEMO_PASSWORD = 'ecoponto123';
  * and the API are not configured. With the API, `env.authProvider` selects the HTTP adapter.
  */
 export class InMemoryAuthGateway implements AuthGateway {
-  private readonly accounts: UserDtoInput[];
+  private accounts: UserDtoInput[];
 
   constructor(private readonly storage: KeyValueStorage = secureStorage) {
     this.accounts = [DEMO_USER, DEMO_COLLECTOR, DEMO_ADMIN];
@@ -80,6 +90,38 @@ export class InMemoryAuthGateway implements AuthGateway {
 
     this.accounts.push(account);
     return this.persist(account);
+  }
+
+  async updateProfile(data: ProfileUpdate): Promise<Result<User, AppError>> {
+    await simulateLatency();
+
+    const current = await this.sessionAccount();
+    if (!current) return err(new UnauthenticatedError());
+
+    const updated: UserDtoInput = { ...current, ...data };
+    this.accounts = this.accounts.map((account) => (account.id === current.id ? updated : account));
+    return this.persist(updated);
+  }
+
+  async deleteAccount(): Promise<Result<void, AppError>> {
+    await simulateLatency();
+
+    const current = await this.sessionAccount();
+    if (current) this.accounts = this.accounts.filter((account) => account.id !== current.id);
+
+    await this.storage.remove(STORAGE_KEYS.session);
+    return ok();
+  }
+
+  private async sessionAccount(): Promise<UserDtoInput | null> {
+    const raw = await this.storage.get(STORAGE_KEYS.session);
+    if (!raw) return null;
+
+    try {
+      return JSON.parse(raw) as UserDtoInput;
+    } catch {
+      return null;
+    }
   }
 
   async signOut(): Promise<Result<void, AppError>> {

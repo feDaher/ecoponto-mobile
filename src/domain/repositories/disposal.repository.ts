@@ -1,7 +1,7 @@
 import type { AppError } from '@/core/errors';
 import type { Result } from '@/core/result';
 
-import type { DisposalRecord } from '../entities/disposal-record';
+import type { DisposalRecord, DisposalStatus } from '../entities/disposal-record';
 import type { WasteCategoryId } from '../value-objects/waste-category';
 
 export type NewDisposal = {
@@ -9,6 +9,8 @@ export type NewDisposal = {
   readonly category: WasteCategoryId;
   readonly weightKg: number;
 };
+
+export type DisposalDecision = Extract<DisposalStatus, 'confirmed' | 'cancelled'>;
 
 /**
  * One line of the public ranking. LGPD minimization: no user id — the API
@@ -43,4 +45,20 @@ export interface DisposalRepository {
 
   /** Confirmed points (RB09) — the source of truth for the citizen's balance. */
   getPointsBalance(citizenId: string): Promise<Result<number, AppError>>;
+
+  /** Disposals made at the collector's points, newest first (RB09: they await confirmation). */
+  listReceived(
+    collectorId: string,
+    status?: DisposalStatus,
+  ): Promise<Result<DisposalRecord[], AppError>>;
+
+  /**
+   * RB09 — the collector confirms the material arrived (the citizen scores) or
+   * cancels the record. Only `pending` disposals can be decided.
+   */
+  decide(
+    disposalId: string,
+    decision: DisposalDecision,
+    collectorId: string,
+  ): Promise<Result<DisposalRecord, AppError>>;
 }

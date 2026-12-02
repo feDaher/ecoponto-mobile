@@ -18,6 +18,13 @@ export type SignUpData = {
   readonly role: UserRole;
 };
 
+/** RB01 — the profile data a user may change themselves (e-mail and role are fixed). */
+export type ProfileUpdate = {
+  readonly name: string;
+  readonly phone: string;
+  readonly city: string;
+};
+
 /**
  * Authentication port.
  *
@@ -34,6 +41,15 @@ export interface AuthGateway {
   signUp(data: SignUpData): Promise<Result<User, AppError>>;
 
   signOut(): Promise<Result<void, AppError>>;
+
+  /** Updates the signed-in user's own profile and returns it as now stored. */
+  updateProfile(data: ProfileUpdate): Promise<Result<User, AppError>>;
+
+  /**
+   * LGPD — right to erasure: removes the signed-in user's account and ends the
+   * session. Irreversible.
+   */
+  deleteAccount(): Promise<Result<void, AppError>>;
 
   /** JWT token for the `Authorization` header of API calls. */
   getToken(): Promise<string | null>;

@@ -19,6 +19,15 @@ import {
   UnregisterPushTokenUseCase,
 } from '@/application/use-cases/push-token.use-cases';
 import { RegisterCollectionPointUseCase } from '@/application/use-cases/register-collection-point.use-case';
+import {
+  DeleteAccountUseCase,
+  UpdateProfileUseCase,
+} from '@/application/use-cases/account.use-cases';
+import {
+  DecideDisposalUseCase,
+  ListMyCollectionPointsUseCase,
+  ListPendingDisposalsUseCase,
+} from '@/application/use-cases/collector.use-cases';
 import { RegisterDisposalUseCase } from '@/application/use-cases/register-disposal.use-case';
 import { RegisterUserUseCase } from '@/application/use-cases/register-user.use-case';
 import { ResolvePlaceUseCase } from '@/application/use-cases/resolve-place.use-case';
@@ -88,6 +97,11 @@ export type Container = {
     readonly geocodeAddress: GeocodeAddressUseCase;
     readonly registerPushToken: RegisterPushTokenUseCase;
     readonly unregisterPushToken: UnregisterPushTokenUseCase;
+    readonly updateProfile: UpdateProfileUseCase;
+    readonly deleteAccount: DeleteAccountUseCase;
+    readonly listPendingDisposals: ListPendingDisposalsUseCase;
+    readonly decideDisposal: DecideDisposalUseCase;
+    readonly listMyCollectionPoints: ListMyCollectionPointsUseCase;
   };
   readonly gateways: {
     readonly location: LocationGateway;
@@ -176,6 +190,11 @@ export function createContainer(): Container {
       geocodeAddress: new GeocodeAddressUseCase(geocoding),
       registerPushToken,
       unregisterPushToken: new UnregisterPushTokenUseCase(registerPushToken, pushTokens),
+      updateProfile: new UpdateProfileUseCase(auth),
+      deleteAccount: new DeleteAccountUseCase(auth),
+      listPendingDisposals: new ListPendingDisposalsUseCase(disposals),
+      decideDisposal: new DecideDisposalUseCase(disposals),
+      listMyCollectionPoints: new ListMyCollectionPointsUseCase(points),
     },
     gateways: { location, navigation, notification, auth, places, geocoding },
     info: { dataSource: env.dataSource, authProvider: env.authProvider },
