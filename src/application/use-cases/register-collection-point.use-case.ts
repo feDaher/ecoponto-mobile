@@ -93,11 +93,14 @@ export class RegisterCollectionPointUseCase implements UseCase<
     }
 
     // RB08 — the number is only accepted in a valid format; displaying it depends on consent.
-    if (data.whatsAppContact) {
-      const phone = Phone.create(data.whatsAppContact);
+    // The API gets digits only, whatever mask or spacing the field had.
+    let whatsAppContact = data.whatsAppContact;
+    if (whatsAppContact) {
+      const phone = Phone.create(whatsAppContact);
       if (!phone.ok) return phone;
+      whatsAppContact = phone.value.digits;
     }
 
-    return this.points.register(data, user.id);
+    return this.points.register({ ...data, whatsAppContact }, user.id);
   }
 }

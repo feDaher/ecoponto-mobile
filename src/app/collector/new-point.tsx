@@ -9,6 +9,7 @@ import { Button } from '@/presentation/components/ui/button';
 import { Card } from '@/presentation/components/ui/card';
 import { Chip } from '@/presentation/components/ui/chip';
 import { KeyboardAwareScrollView } from '@/presentation/components/ui/keyboard-aware-scroll-view';
+import { MaskedTextField } from '@/presentation/components/ui/masked-text-field';
 import { Screen } from '@/presentation/components/ui/screen';
 import { AppText } from '@/presentation/components/ui/text';
 import { TextField } from '@/presentation/components/ui/text-field';
@@ -221,10 +222,10 @@ export default function NewCollectionPointScreen() {
         />
 
         <View className="gap-2">
-          <TextField
+          <MaskedTextField
+            mask="phone"
             label="WhatsApp (opcional)"
-            placeholder="(33) 98888-7777"
-            keyboardType="phone-pad"
+            placeholder="(33) 9 8888-7777"
             value={whatsApp}
             onChangeText={setWhatsApp}
           />

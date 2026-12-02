@@ -1,4 +1,5 @@
 import { ValidationError } from '@/core/errors';
+import { formatPhone } from '@/core/masks';
 import { err, ok, type Result } from '@/core/result';
 
 const BRAZIL_COUNTRY_CODE = '55';
@@ -58,12 +59,9 @@ export class Phone {
   }
 
   /** `(33) 98888-7777` */
+  /** Same mask as the form fields: `(33) 9 8411-6107`. */
   get formatted(): string {
-    const areaCode = this.digits.slice(0, 2);
-    const rest = this.digits.slice(2);
-    const middle = rest.length === 9 ? rest.slice(0, 5) : rest.slice(0, 4);
-    const end = rest.length === 9 ? rest.slice(5) : rest.slice(4);
-    return `(${areaCode}) ${middle}-${end}`;
+    return formatPhone(this.digits);
   }
 
   equals(other: Phone): boolean {

@@ -5,6 +5,7 @@ import { Alert, View } from 'react-native';
 import { AppError } from '@/core/errors';
 import { Button } from '@/presentation/components/ui/button';
 import { KeyboardAwareScrollView } from '@/presentation/components/ui/keyboard-aware-scroll-view';
+import { MaskedTextField } from '@/presentation/components/ui/masked-text-field';
 import { Screen } from '@/presentation/components/ui/screen';
 import { AppText } from '@/presentation/components/ui/text';
 import { TextField } from '@/presentation/components/ui/text-field';
@@ -27,7 +28,7 @@ export default function EditProfileScreen() {
   const { control, handleSubmit, setError } = useForm<ProfileForm>({
     defaultValues: {
       name: user?.name ?? '',
-      phone: user?.phone.formatted ?? '',
+      phone: user?.phone.digits ?? '',
       city: user?.city ?? '',
     },
   });
@@ -87,11 +88,11 @@ export default function EditProfileScreen() {
           control={control}
           name="phone"
           render={({ field: { onChange, onBlur, value }, fieldState: { error } }) => (
-            <TextField
+            <MaskedTextField
+              mask="phone"
               label="Telefone"
-              placeholder="(33) 98888-7777"
+              placeholder="(33) 9 8888-7777"
               hint="Com DDD."
-              keyboardType="phone-pad"
               autoComplete="tel"
               value={value}
               onChangeText={onChange}

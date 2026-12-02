@@ -84,7 +84,9 @@ export class HttpClient {
 
       return ok(parsed.data);
     } catch (cause) {
-      if (cause instanceof Error && cause.name === 'AbortError') {
+      // expo/fetch (SDK 57) rejects an aborted request with "Fetch request has been
+      // canceled" instead of an `AbortError`, so check the signal itself.
+      if (controller.signal.aborted || (cause instanceof Error && cause.name === 'AbortError')) {
         logger.warn('Requisição expirou', { path });
         return err(new TimeoutError(cause));
       }

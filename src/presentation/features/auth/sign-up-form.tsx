@@ -6,6 +6,7 @@ import { MIN_PASSWORD_LENGTH } from '@/application/use-cases/register-user.use-c
 import { Button } from '@/presentation/components/ui/button';
 import { Checkbox } from '@/presentation/components/ui/checkbox';
 import { Chip } from '@/presentation/components/ui/chip';
+import { MaskedTextField } from '@/presentation/components/ui/masked-text-field';
 import { PasswordInput } from '@/presentation/components/ui/password-input';
 import { AppText } from '@/presentation/components/ui/text';
 import { TextField } from '@/presentation/components/ui/text-field';
@@ -65,10 +66,10 @@ export function SignUpForm() {
           control={control}
           name="phone"
           render={({ field: { onChange, onBlur, value }, fieldState: { error } }) => (
-            <TextField
+            <MaskedTextField
+              mask="phone"
               label="Telefone"
-              placeholder="(33) 98888-7777"
-              keyboardType="phone-pad"
+              placeholder="(33) 9 8888-7777"
               autoComplete="tel"
               textContentType="telephoneNumber"
               returnKeyType="next"
