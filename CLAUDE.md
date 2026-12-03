@@ -15,7 +15,9 @@ Expo SDK 57 (Managed) · React Native 0.86 · React 19 · Expo Router (typed rou
 Comandos: `npm start` (abre no development build, por causa do `expo-dev-client`) ·
 `npm run start:go` (Expo Go) · `npm run android|ios|web` · `npm run lint` / `lint:fix` ·
 `npm run format` / `format:check` · `npm run typecheck` · `npm run validate` (os três).
-`npm test` (Jest, `jest-expo`).
+`npm test` (Jest, `jest-expo`). `npm run check:eas`: simula o `npm ci` do EAS (npm 11.13 no
+Linux, sem instalar nada); rode antes de todo build na nuvem — o lock gerado no Windows pode
+passar no `npm ci` local e falhar no EAS (foi o caso do `@emnapi/*`, dez/2026).
 
 ## Qualidade e git hooks (configurado em 2026-09-18)
 
